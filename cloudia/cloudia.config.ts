@@ -2,11 +2,23 @@
 // models: edit here, then restart the cms service (see cloudia/README.md).
 import type { CloudiaConfig } from '@cloudia-cms/client/config'
 
-const config: CloudiaConfig = {
+// `brand` is read from CloudIA CMS 2.x; 1.x ignores it. The vendored client (1.7.0) has no type for
+// it yet, so it is added here; drop the intersection once the client is 2.x.
+type SiteConfig = CloudiaConfig & { brand?: { name: string; emailFromName?: string } }
+
+const config: SiteConfig = {
   site: {
     name: 'SK ZIC South Africa',
     slug: 'skzic',
     domains: ['skzic.co.za', 'www.skzic.co.za'],
+  },
+  // The name the CMS uses for itself in the dashboard and as the From name of its emails. Without
+  // it 2.x sends as "CloudIA CMS". Same name as the site (lib/seo.ts SITE_NAME).
+  // TODO(owner): confirm the sender name. The site's own enquiry emails (Resend) go out as
+  // "SK ZIC Website".
+  brand: {
+    name: 'SK ZIC South Africa',
+    emailFromName: 'SK ZIC South Africa',
   },
   dashboard: {
     theme: 'nocturne',
