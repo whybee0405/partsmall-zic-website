@@ -41,9 +41,15 @@ in production. Still to check with `sudo nginx -T` for anything outside this vho
 
 ## Morning, in order
 
-1. Check that 2.1.0 exists. The helper's tag list (refreshed 2026-11-30 17:55) stops at **2.0.1**.
-2. `docker login ghcr.io`. The stored login for user jamie is refused even for 1.14.0.
-3. `docker manifest inspect ghcr.io/whybee0405/cloudia-cms:2.1.0`
+**Don't merge this branch by accident:** it starts from `cms-photos-six-products`, which isn't in
+master yet. Merging it is the owner's call.
+
+1. `sudo cloudia-updater check --instance skzic`. This refreshes the tag list. 2.1.0 came out at
+   about 19:15 UTC on 30 Nov, after the last refresh at 17:55, so it should appear now.
+2. `sudo docker manifest inspect ghcr.io/whybee0405/cloudia-cms:2.1.0`. Root's registry login (the
+   one the helper uses) may still work. If it does, a new token is needed only for the docker
+   steps run without sudo.
+3. Only if needed: `docker login ghcr.io` (user jamie's stored login is refused).
 4. Read `/app/docs/UPGRADING-2.md` and the CHANGELOG from the image, and run 2.1.0's
    `cloudia-cms check` against this config.
 5. `sudo nginx -T | grep -n client_max_body_size`
@@ -53,7 +59,8 @@ in production. Still to check with `sudo nginx -T` for anything outside this vho
 8. Add `TRUST_PROXY=1` to cloudia/cms.env.
 9. `sudo cloudia-updater update 2.1.0 --instance skzic`
 10. Raise `cloudia/cms-version` to 2.1.0, commit and push.
-11. Verify: /api/health, content counts, /admin sign-in, the site's content, a form email, and that
+11. Verify: /api/health, content counts, /admin sign-in, the site's content, that an enquiry email
+    still arrives through Resend as before (From "SK ZIC Website"), and that
     the partsmall-africa containers were not touched.
 12. Upgrade the helper once (1.7.0 → 1.10.0, shared with partsmall), after checking that the
     partsmall instance is idle.
